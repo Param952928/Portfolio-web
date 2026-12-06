@@ -1,118 +1,217 @@
 @import "tailwindcss";
 
-@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root, .lighttheme {
-  --bg-color: #e9e4f0;
-  --text-color: #151515;
-  --theme-white: #e9e4f0;
-  --theme-black: #151515;
-  --logo-filter: invert(0.1);
-  --menu-filter: invert(100%);
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f5fb;
+  --fg: #0f172a;
+  --muted: #5b6478;
+  --line: rgb(15 23 42 / 0.09);
+  --accent: #4f46e5;
+  --accent-2: #0ea5e9;
+  --accent-3: #7c3aed;
+  --accent-4: #2563eb;
+  --grid-dot: rgb(15 23 42 / 0.09);
+  --grid-line: rgb(15 23 42 / 0.06);
+  --card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(30 41 82 / 0.16);
+  --card-shadow-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 30px 60px -24px rgb(30 41 82 / 0.28);
+  --page-glow: linear-gradient(transparent, transparent); /* pure white in light mode */
+  color-scheme: light;
 }
 
-.darktheme {
-  --bg-color: #151515;
-  --text-color: #e9e4f0;
-  --theme-white: #151515;
-  --theme-black: #e9e4f0;
-  --logo-filter: invert(0.9);
-  --menu-filter: invert(0%);
+.dark {
+  --bg: #0b1020;
+  --surface: #11172a;
+  --surface-2: #182036;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --line: rgb(255 255 255 / 0.08);
+  --accent: #818cf8;
+  --accent-2: #38bdf8;
+  --accent-3: #a78bfa;
+  --accent-4: #60a5fa;
+  --grid-dot: rgb(255 255 255 / 0.06);
+  --grid-line: rgb(255 255 255 / 0.04);
+  --card-shadow: none;
+  --card-shadow-hover: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  --page-glow: radial-gradient(60rem 40rem at 0% -10%, rgb(99 102 241 / 0.10), transparent 60%);
+  color-scheme: dark;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --color-accent-3: var(--accent-3);
+  --color-accent-4: var(--accent-4);
+  --animate-marquee: marquee 40s linear infinite;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  font-family: "Inter", sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-color);
+  background: var(--page-glow), var(--bg);
+  background-attachment: fixed;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.theme-logo {
-  filter: var(--logo-filter);
+/* Page-wide background design: fine grid fading out from the top, plus a dot field
+   near the bottom. Fixed, so content scrolls over it. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
-.theme-menu {
-  filter: var(--menu-filter);
+body::before {
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 10%, transparent 80%);
+}
+body::after {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 45% at 50% 100%, black 0%, transparent 70%);
 }
 
-/* Base Wrapper styles from App.css */
-.app-wrapper {
-  padding: 0 40px;
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- Utilities ---------- */
+@utility text-gradient {
+  background-image: linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-accent {
+  background-image: linear-gradient(100deg, var(--accent), var(--accent-2));
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  &:hover {
+    box-shadow: var(--card-shadow-hover);
+  }
+}
+
+@utility bg-grid {
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility text-gradient-rich {
+  background-image: linear-gradient(100deg, var(--accent) 0%, var(--accent-3) 55%, var(--accent-4) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility container-page {
   width: 100%;
-  height: 100%;
-  position: relative;
-  max-width: 1920px;
-  margin: 0 auto;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
 }
 
-@media (max-width: 480px) {
-  .app-wrapper { padding: 0 16px; }
-  html { font-size: 35%; }
-}
-@media (min-width: 481px) and (max-width: 767px) {
-  .app-wrapper { padding: 0 20px; }
-  html { font-size: 50%; }
-}
-@media (min-width: 768px) and (max-width: 1024px) {
-  html { font-size: 50%; }
-}
-@media (min-width: 1025px) and (max-width: 1280px) {
-  html { font-size: 62.5%; }
-}
-@media (min-width: 1281px) {
-  html { font-size: 62.5%; }
+/* ---------- Motion ---------- */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-html {
-  scroll-behavior: smooth;
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -40px) scale(1.08); }
+  66% { transform: translate(-25px, 20px) scale(0.95); }
 }
 
 @keyframes float {
-  0% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-15px) scale(1.02); }
-  100% { transform: translateY(0px) scale(1); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
-@keyframes slideUp {
-  0% { opacity: 0; transform: translateY(40px); }
-  100% { opacity: 1; transform: translateY(0); }
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
 }
 
-@keyframes slideRight {
-  0% { opacity: 0; transform: translateX(-40px); }
-  100% { opacity: 1; transform: translateX(0); }
+.animate-blob { animation: blob 18s ease-in-out infinite; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 14s linear infinite; }
+
+@keyframes cube {
+  from { transform: rotateX(-22deg) rotateY(0deg); }
+  to { transform: rotateX(-22deg) rotateY(360deg); }
+}
+.animate-cube { animation: cube 16s linear infinite; transform: rotateX(-22deg) rotateY(35deg); }
+.animate-orbit { animation: spin-slow 22s linear infinite; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes fadeIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-.animate-slide-up {
+.reveal {
   opacity: 0;
-  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
-.animate-slide-right {
-  opacity: 0;
-  animation: slideRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.rise {
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--delay, 0ms);
 }
 
-.animate-fade-in {
-  opacity: 0;
-  animation: fadeIn 1s ease-in-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .rise { opacity: 1; transform: none; animation: none; transition: none; }
+  .animate-marquee, .animate-blob, .animate-float, .animate-spin-slow, .animate-cube, .animate-orbit { animation: none; }
 }
-
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
