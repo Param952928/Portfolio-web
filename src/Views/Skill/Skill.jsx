@@ -1,34 +1,72 @@
-"use client";
-import React from 'react'
-import { Skillsdata } from '../../data/skilldata'
+import Icon from "../../Component/Icons";
+import Reveal from "../../Component/ui/Reveal";
+import SectionHeading from "../../Component/ui/SectionHeading";
+import { CallToAction } from "../Home/Home";
+import { skillGroups } from "../../data/data";
 
-const Skill = () => {
-    return (
-        <div className="flex flex-col items-center justify-center gap-[40px] w-full my-8 min-h-[85vh] py-16">
-            <h1 className="border-b-[4px] border-[color:var(--theme-black)] text-[color:var(--theme-black)] text-[3.5rem] mt-[10px] mb-[40px] font-extrabold tracking-tight animate-slide-up">
-                Technical Skills <span className="text-[#0B0080]">.</span>
-            </h1>
-            <div className="flex flex-row flex-wrap justify-center gap-[30px] md:gap-[50px] lg:gap-[60px] w-full text-[1.3rem] max-w-[1200px]">
-                {
-                    Skillsdata.map((item, key) => {
-                        return (
-                            <div 
-                                className="flex flex-col items-center justify-center w-[100px] h-[100px] sm:w-[130px] sm:h-[130px] md:w-[150px] md:h-[150px] lg:w-[170px] lg:h-[170px] bg-gradient-to-br from-[color:var(--theme-black)] to-[#434343] rounded-[30px] shadow-lg border border-[color:var(--theme-white)]/10 transition-all duration-500 ease hover:-translate-y-4 hover:scale-110 hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)] cursor-pointer animate-slide-up relative overflow-hidden" 
-                                style={{ animationDelay: `${key * 75}ms` }}
-                                key={key}
-                            >
-                                <div className="absolute top-[-30px] right-[-30px] w-[100px] h-[100px] bg-white opacity-5 rounded-full blur-[20px]"></div>
-                                <img src={item.img} alt={item.name} className="w-[50px] h-[50px] md:w-[60px] md:h-[60px] lg:w-[70px] lg:h-[70px] drop-shadow-md z-10" />
-                                <h4 className="text-[#e9e4f0] mt-[15px] font-bold text-[0.9rem] lg:text-[1.2rem] hidden md:block z-10 opacity-90 text-center tracking-wide">
-                                    {item.name}
-                                </h4>
-                            </div>
-                        )
-                    })
-                }
-            </div>
-        </div>
-    )
+function SkillChip({ item }) {
+  return (
+    <li className="group flex items-center gap-2.5 rounded-xl border border-line bg-surface-2/60 px-3 py-2 text-sm transition-colors hover:border-fg/20 hover:bg-surface-2">
+      {item.img ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.img}
+          alt=""
+          width={18}
+          height={18}
+          loading="lazy"
+          className={`size-[18px] object-contain ${item.invert ? "dark:invert" : ""}`}
+        />
+      ) : (
+        <span className="size-1.5 rounded-full bg-accent" />
+      )}
+      <span className="text-fg/90">{item.name}</span>
+    </li>
+  );
 }
 
-export default Skill
+export default function Skill() {
+  const total = skillGroups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <>
+      <section className="container-page pt-8">
+        <SectionHeading
+          as="h1"
+          eyebrow="Skills & tools"
+          title="The stack I use to ship."
+          description={`${total}+ technologies across the frontend, backend, data, cloud and AI, used every day on production products.`}
+        />
+
+        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((group, i) => (
+            <Reveal
+              key={group.title}
+              delay={(i % 3) * 80}
+              className={`card flex flex-col p-6 ${i === 0 ? "md:col-span-2" : ""} ${
+                i === skillGroups.length - 1 ? "lg:col-span-2" : ""
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-xl border border-line bg-surface-2 text-accent">
+                    <Icon name={group.icon} className="size-[18px]" />
+                  </span>
+                  <h2 className="font-semibold">{group.title}</h2>
+                </div>
+                <span className="font-mono text-xs text-muted">{String(group.items.length).padStart(2, "0")}</span>
+              </div>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <SkillChip key={item.name} item={item} />
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <div className="h-16" />
+      <CallToAction />
+    </>
+  );
+}
